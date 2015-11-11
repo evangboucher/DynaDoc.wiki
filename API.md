@@ -43,7 +43,7 @@ dynaDocClient.describeTable('TableName');
 
 ---
 
-#smarQuery()#
+#smartQuery()#
 
 Smart Query is the first smart function of DynaDoc. smartQuery is fairly versitile and capable of handling a lot of different situations.
 
@@ -53,6 +53,9 @@ Smart Query is the first smart function of DynaDoc. smartQuery is fairly versiti
  Table in order to make requests to DynamoDB. This function makes it easier for
  developers to work with DynamoDB by giving them simple functions to query their
  tables. 
+
+ DevNote: To use SmartQuery on a Primary Index you should pass in the
+PrimaryIndexName to the method. IE. dynaDocClient.PrimaryIndexName //Is the name of the primary index.
 
  Requires: Smart functions to be enabled after the tableDescription is filled out and called.
 
@@ -67,8 +70,13 @@ Smart Query is the first smart function of DynaDoc. smartQuery is fairly versiti
 //A full body request with everything in it.
 var smartQueryResult = yield dynaDocClient.smartQuery("GlobalSecondary-index","GlobalHash", "GlobalRange", "=", 12);
 
-smartQueryResult = 
-smartQueryResult = 
+//A request that does not use a limit or define an action (limit is 10 by default, action is '=')
+smartQueryResult = yield dynaDocClient.smartQuery("LocalSecondaryIndex-index","PrimaryHashTest", "SecondaryIndex");
+
+/*
+A request on the 'PrimaryIndex'. Use the PrimaryIndexName value attached to the dynaDocClient.
+*/
+smartQueryResult = yield dynaDocClient.smartQuery(dynaDocClient.PrimaryIndexName,"PrimaryHashTest", 1);
 
 ```
 
@@ -89,7 +97,12 @@ option. The BETWEEN option will query a range of two values. It is always inclus
  @param upperRangeValue: The upper range value for the BETWEEN query.
  @param limit (Integer): Limit the number of documents to return (optional, Default = 10);
 **/
-var smartBetweenResult = yield dynaDoc.smartBetween("CustomerID-Date-index","Test1", 0, 10, 5);
+
+//A BETWEEN call to pull Range values between 0 and 10 inclusively and limit results to 5 documents.
+var smartBetweenResult = yield dynaDocClient.smartBetween("CustomerID-Date-index","Test1", 0, 10, 5);
+
+//The same call as above, but using the Primary Index for the current table.
+smartBetweenResult = yield dynaDocClient.smartBetween(dynaDocClient.PrimaryIndexName,"Test1", 0, 10, 5);
 ```
 
 ---
