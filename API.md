@@ -1,4 +1,4 @@
-# DynaDoc API# 
+# DynaDoc API 
 
 Below is the list of javascript API for DynaDoc. The API will primarily use comments from the source. This will also include an example of how it can be used.
 
@@ -12,18 +12,18 @@ DynaDoc will throw errors that it encounters. If DynamoDB returns an error, it i
 ##Constructor##
 
 ```javascript
-/*
+/**
 Constructor function. By creating a new one, you can simply
 use the DynamoDB DocumentClient from the AWS SDK attatched as
-dynaDocClient.dynamoDoc 
+dynaClient.dynamoDoc 
 You can call describeTable at any time to update DynaDoc's 
 description of the table.
-@params AWS (Object):  The AWS SDK Client we are passed in the constructor.
-@params tableName (String): The string name of the table to parse.
+@param AWS (Object):  The AWS SDK Client we are passed in the constructor.
+@param tableName (String): The string name of the table to parse.
 
-@returns dynaDocClient (Object): New Instance of DynaDoc.
-*/
-var dynaDocClient = new DynaDoc(AWS,TableName);
+@returns dynaClient (Object): New Instance of DynaDoc.
+**/
+var dynaClient = new DynaDoc(AWS,TableName);
 ```
 
 Constructors a new DynaDoc Client object. The Client Object has a reference to the DynamoDB DocumentClient as dynamoDoc.
@@ -35,13 +35,13 @@ Constructors a new DynaDoc Client object. The Client Object has a reference to t
 
 Smart functions are the heart of DynaDoc. They generate the payload and everything that is necessary to make a query to DynamoDB. In order to use smart functions the describeTable() method must be finished first.
 
-Before using smart functions please make the following call as soon as you create a DynaDocClient
+Before using smart functions please make the following call as soon as you create a dynaClient
 ```javascript
 /**
  Describe a table to use smart Functions.
-@params TableName (String): The name of the table for DynaDoc to use.
+@param TableName (String): The name of the table for DynaDoc to use.
 **/
-dynaDocClient.describeTable('TableName');
+dynaClient.describeTable('TableName');
 ```
 
 ---
@@ -58,7 +58,7 @@ Smart Query is the first smart function of DynaDoc. smartQuery is fairly versiti
  tables. 
 
  DevNote: To use SmartQuery on a Primary Index you should pass in the
-PrimaryIndexName to the method. IE. dynaDocClient.PrimaryIndexName //Is the name of the primary index.
+PrimaryIndexName to the method. IE. dynaClient.PrimaryIndexName //Is the name of the primary index.
 
  Requires: Smart functions to be enabled after the tableDescription is filled out and called.
 
@@ -71,15 +71,15 @@ PrimaryIndexName to the method. IE. dynaDocClient.PrimaryIndexName //Is the name
  @returns promise: Result of the query to DynamoDB.
 **/
 //A full body request with everything in it.
-var smartQueryResult = yield dynaDocClient.smartQuery("GlobalSecondary-index","GlobalHash", "GlobalRange", "=", 12);
+var smartQueryResult = yield dynaClient.smartQuery("GlobalSecondary-index","GlobalHash", "GlobalRange", "=", 12);
 
 //A request that does not use a limit or define an action (limit is 10 by default, action is '=')
-smartQueryResult = yield dynaDocClient.smartQuery("LocalSecondaryIndex-index","PrimaryHashTest", "SecondaryIndex");
+smartQueryResult = yield dynaClient.smartQuery("LocalSecondaryIndex-index","PrimaryHashTest", "SecondaryIndex");
 
 /*
-A request on the 'PrimaryIndex'. Use the PrimaryIndexName value attached to the dynaDocClient.
+A request on the 'PrimaryIndex'. Use the PrimaryIndexName value attached to the dynaClient.
 */
-smartQueryResult = yield dynaDocClient.smartQuery(dynaDocClient.PrimaryIndexName,"PrimaryHashTest", 1);
+smartQueryResult = yield dynaClient.smartQuery(dynaClient.PrimaryIndexName,"PrimaryHashTest", 1);
 
 ```
 
@@ -102,12 +102,169 @@ option. The BETWEEN option will query a range of two values. It is always inclus
 **/
 
 //A BETWEEN call to pull Range values between 0 and 10 inclusively and limit results to 5 documents.
-var smartBetweenResult = yield dynaDocClient.smartBetween("CustomerID-Date-index","Test1", 0, 10, 5);
+var smartBetweenResult = yield dynaClient.smartBetween("CustomerID-Date-index","Test1", 0, 10, 5);
 
 //The same call as above, but using the Primary Index for the current table.
-smartBetweenResult = yield dynaDocClient.smartBetween(dynaDocClient.PrimaryIndexName,"Test1", 0, 10, 5);
+smartBetweenResult = yield dynaClient.smartBetween(dynaClient.PrimaryIndexName,"Test1", 0, 10, 5);
 ```
 
 ---
 
+#DynaDoc Promise API#
+
+DynaDoc has promisfied several of the AWS-SDK DocumentClient methods. They function identically to the AWS-SDK, but they now return promises (callbacks before).
+
+##putItem()##
+
+```javascript
+/**
+Promisfied Put Item API call.
+The item must have the primary key (and Range key if applicable) already inside it
+otherwise DyanmoDB will throw an error.
+
+@param document (Object): The object add to the DynamoDB table (should include all necessary keys).
+**/
+
+//Put an item into the DynamoDB table. The result of the query is put into the putResult object.
+var putResult = yield dynaClient.putItem({"PrimaryID":5423,"RangeID":23,"data":"MyData"});
+```
+
+##getItem()##
+
+```javascript
+/**
+Get the item with Key value passed in.
+
+@param Key: Should be an object, that represents the following structure.
+{"PrimeKeyName":"MyHashKey"}
+PrimeKeyName is the name of the primary key field in the DynamoDB table.
+MyHashKey is the actual key to search the table for.
+**/
+
+//Put an item into the DynamoDB table. The result of the query is put into the putResult object.
+var putResult = yield dynaClient.putItem({"PrimaryID":5423,"RangeID":23,"data":"MyData"});
+```
+
+
+##query()##
+
+```javascript
+/**
+Query call on a dynamoDB table. Query a index of some sort.
+@param params: The completed call object for the DynamoDB Document Client Query API.
+**/
+
+//The params object is the necessary Query params from the AWS-SDK DynamoDB DocumentClient.
+var queryResult = yield query(params);
+```
+
+##queryOne()##
+
+```javascript
+/**
+Query call that only takes the three main arguments.
+Simple assistant so the user does not have to make the payload for themselves.
+
+ @param indexName: (String) The name of the Index that this query will search through.
+ @param keyConditionExpression: (String)The Condition expression that is used to search through the index.
+  Examples:
+  "#hashKey = :hashkey and #rangeKey > :rangeKey"
+  "#hashKey = :hashkey and #rangeKey = :rangeKey"
+  "#hashKey = :hashkey"
+
+ @param expressionAttributeValues: (Object) Key: Variable name in key Condition Expression, Value: The value of the variable.
+ @param expressionAttributeNames: (Object) Key: Hash Variable name in the key Condition Expression, Value: The Name of the Hash attribute
+
+This method is not intelligent and requires the user to provide each structure of the call.
+use smartQuery() to use DynaDoc's intelligent system.
+**/
+//Example query for queryOne.
+var queryOneResult = yield dynaClient.queryOne("SimpleIndex-index", "#tkey = :hkey", {":hkey":"2015-08-11T21:32:34.338Z"}, {"#tkey":"Timestamp"});
+```
+
+##deleteItem()##
+
+```javascript
+/**
+Delete an item from the Table.
+ @param key: (Object) Keyvalue for Primary Hash and Range Hash.
+**/
+
+//The item with PrimaryHash 5423 and Range of 23 will be removed from the table.
+var itemRemoved = yield dynaClient.deleteItem({"PrimaryID":5423,"RangeID":23});
+```
+
+##updateItem()##
+
+```javascript
+/**
+Update an item in the DynamoDB table.
+@param params: (Object) Follow the
+Example update params. This was taken directly from the AWS SDK DocumentClient Example.
+All credit to AWS for the below example.
+var params = {
+  TableName: 'Table',
+  Key: { HashKey : 'hashkey' },
+  UpdateExpression: 'set #a = :x + :y',
+  ConditionExpression: '#a < :MAX',
+  ExpressionAttributeNames: {'#a' : 'Sum'},
+  ExpressionAttributeValues: {
+    ':x' : 20,
+    ':y' : 45,
+    ':MAX' : 100,
+  }
+};
+
+**/
+
+//params is the update object similar to the one above.
+var result = yield dynaClient.updateItem(params);
+```
+
+##describeTable()##
+
+This is an important method as it allows DynaDoc to be smart. DynaDoc will always parse the
+result of this call and update its settings object. You can potentially change tables by calling this method
+(It is recommended to create a separate dynaClient object for each table). This call should only be called
+immediately after the dynaClient is created.
+
+```javascript
+/**
+Function will make a call to get details about a table.
+
+@param TableName : The Name of the DynamoDB table to query.
+**/
+
+//This returns the DynamoDB table description.
+var tableDescription = dynaClient.describeTable('TableName');
+```
+
+
+##setSettings()##
+
+Sets a few specific settings in the payload for DynamoDB. This method does not give you access to the payloads or the ability to dynamically add fields to the payload. The settings set here are the default items that are sent with every request.
+
+```javascript
+/**
+Settings for the DynaDoc client to use.
+
+This method does not change the TableName attribute.
+In order to change the TableName you will need to either create a
+new DynaDoc object or call describeTable with the new TableName.
+
+This ensures that settings are not confused (would cause problems for
+the smart query).
+
+Options:
+ReturnValues: 'NONE' | 'ALL_OLD' | 'UPDATED_OLD' | 'ALL_NEW' | 'UPDATED_NEW'
+ReturnConsumedCapacity: 'INDEXES | 'TOTAL' | 'NONE'
+ReturnItemCollectionMetrics: 'SIZE' | 'NONE'
+
+@param userSettings: (Object) Specifies any setting that you want to set for every DynamoDB API call.
+**/
+
+//This will tell DynamoDB that you want all older return values from updates & puts.
+dynaClient.setSettings({"ReturnValues":"ALL_OLD"});
+```
+---
 Thanks and please let me know how I can improve this tool! Open issues to request new features and bugs you have found. Please provide as much detail with reproducible test cases. Thanks in advanced!
