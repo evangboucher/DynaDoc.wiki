@@ -67,11 +67,24 @@ PrimaryIndexName to the method. IE. dynaClient.PrimaryIndexName //Is the name of
  @param rangeValue: The range value for the index to compare or search for. (Required if Index Requires it)
  @param action: An action to take on the Range value. Examples: "<", "=", ">=", etc. (Optional, Default: '=')
  @param limit: An integer limit to the number of objects to return. (Optional, Default = 10)
+ @param additionalOptions (Object): Additional Options for query found in the AWS SDK. (Optional, Default: null)
 
  @returns promise: Result of the query to DynamoDB.
 **/
 //A full body request with everything in it.
-var smartQueryResult = yield dynaClient.smartQuery("GlobalSecondary-index","GlobalHash", "GlobalRange", "=", 12);
+var smartQueryResult = yield dynaClient.smartQuery(
+    "GlobalSecondary-index", //IndexName
+    "GlobalHash",            //PrimaryHash Value
+    "GlobalRange",           //PrimaryRange Value
+    "=",                     //Comparative action for the range value.
+    12,                      //The max number of items to return.
+    {                        //Additional options as defined by the AWS-SDK
+       "ReturnConsumedCapacity": "TOTAL",
+       "ScanIndexForward": false
+    });
+
+//Same query as above but without the additional params option.
+smartQueryResult = yield dynaClient.smartQuery("GlobalSecondary-index","GlobalHash", "GlobalRange", "=", 12);
 
 //A request that does not use a limit or define an action (limit is 10 by default, action is '=')
 smartQueryResult = yield dynaClient.smartQuery("LocalSecondaryIndex-index","PrimaryHashTest", "SecondaryIndex");
