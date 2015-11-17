@@ -108,6 +108,79 @@ var smartBetweenResult = yield dynaClient.smartBetween("CustomerID-Date-index","
 smartBetweenResult = yield dynaClient.smartBetween(dynaClient.PrimaryIndexName,"Test1", 0, 10, 5);
 ```
 
+##smartBatchGet()##
+
+SmartBatchGet allows for multiple documents to be returned form an array of objects containing hash and range values. This call does not require Describe Table, but instead relies on you to pass an array of TableNames that are used to map each additional arrays of hash and range value objects to get. 
+```javascript
+/**
+Makes a request to DynamoDB to batchGet several items at one time. Takes an
+array of TableNames and an object that is mapping TableName to an array of
+object keys to retrieve from the database.
+
+@params arrayOfTableNames (Array<String>): An array of table names that items
+will be added to.
+@params batchGetKeyObject (Object): An object that maps table names to arrays of
+key objects that will be used to retrieve items from DynamoDB Table. This file
+has the following structure:
+{
+    '<TableName>':[
+        {'<HashKey>':'<HashValue>',
+        '<RangeKey>':'<RangeValue>'}, (Repeating for each item to retrieve)
+    ],(Repeating for Each Table)
+}
+**/
+
+var smartBatchGetResult = yield dynaClient.smartBatchGet(['<TableName>'], 
+{
+ '<TableName>': [{
+    '<PrimaryHash>':'<PrimaryHashValue>',
+     '<PrimaryRange>':'<PrimaryRangeValue>'
+  }]
+});
+
+```
+
+##smartBatchWrite()##
+
+SmartBatchWrite allows you to put and/or delete items from a table in batches. The function takes an array of Table names that are used to map arrays within the two other params to the tables. The 2nd parameter is an Object with keys of TableNames and values of arrays of objects containing the items you want to put into the table. The 3rd parameter is an object with keys of TableNames and values of an array of objects that contain the hash and range keys-value pairs to delete from the table. Both the 2nd and 3rd (Put and Delete Objects) are optional, but one must be provided or DynamoDB will throw a validation error.
+```javascript
+/**
+This function will create the smart payload given the following
+params and send it to DynamoDB. This function supports both PutRequest and
+DeleteRequest. You must pass seperate objects in as parameters for PutRequests
+and DeleteRequest. Make sure that table names match the object keys.
+
+@params arrayOfTableNames (Array): Array of the table names that will be
+  affected.
+@params putItemsObject (Object): An object whos Keys are tableNames and values
+   are arrays of objects to put into each table.
+
+   putItemsObject = {
+   <TableName1>:[{<DocumentToPut},{<DocumentToPut},{<DocumentToPut}, etc...],
+   <TableName2>:[{<DocumentToPut},{<DocumentToPut},{<DocumentToPut}, etc...],
+}
+
+@params deleteItemObject (Object): An object whos keys are TableNames and values
+are arrays of key objects of documents that should be removed from that table.
+The object structure is identical to putItemObject, but the items inside the
+array should only have the Hash and Range key-values if applicable.
+**/
+
+var smartBatchWriteResult = yield dynaClient.smartBatchWrite(tableArray, putItemsObject);
+
+smartBatchWriteResult = dynaClient.smartBatchWrite(tableArray, putItemsObject, deleteItemsObject);
+
+//Some examples for the parameters and how they can be created.
+var tableArray = [testData.TABLE_NAME1, testData.TABLE_NAME2];
+var putItemsObject = {};
+            putItemsObject[testData.TABLE_NAME1] = [{'PrimaryHash':'hansks928ks'},{'PrimaryHash':'2jjd92a3fa9'}];
+            putItemsObject[testData.TABLE_NAME2] = [{'PrimaryHash':55, 'PrimaryRange':22}];
+var deleteItemsObject = {};
+deleteItemsObject[testData.TABLE_NAME2] = [{'PrimaryHash':98, 'PrimaryRange':32}];
+//Now use the parameters to make the dynaClient call.
+smartBatchWriteResult = dynaClient.smartBatchWrite(tableArray, putItemsObject, deleteItemsObject)
+```
+
 ---
 
 #DynaDoc Promise API#
