@@ -9,24 +9,33 @@ NOTE: DynaDoc API is not stable. There will be many changes and additions to the
 DynaDoc will throw errors that it encounters. If DynamoDB returns an error, it is throw from DynaDoc. If the AWS-SDK throws and error, it will be thrown up to you. DynaDoc currently does not catch nor suppress any errors (unless specified in a method parameter). DynaDoc does not do any validation against passed in parameters (though I may implement this later). It will be your responsibility to make sure that the data passed to DynamoDB is valid.
 
 ---
-##Constructor##
+##Factory##
 
 ```javascript
+var DynaDoc = require('dynadoc');
 /**
-Constructor function. By creating a new one, you can simply
+Factory function. By creating a new one, you can simply
 use the DynamoDB DocumentClient from the AWS SDK attatched as
 dynaClient.dynamoDoc 
 You can call describeTable at any time to update DynaDoc's 
 description of the table.
-@param AWS (Object):  The AWS SDK Client we are passed in the constructor.
 @param tableName (String): The string name of the table to parse.
+@param model (Object): Joi schema that represents the Table Object. [Optional]
+@param readThroughput (integer): The number of read unites for this table.  [Optional]
+@param writeThroughput (integer): The number of write units for this table. [Optional]
 
-@returns dynaClient (Object): New Instance of DynaDoc.
+@returns DynaClient (Object): The client for communicating with this table.
 **/
-var dynaClient = new DynaDoc(AWS,TableName);
+/*
+Setup must be called before createClient. It only needs to be called once with
+a valid AWS object.
+*/
+DynaDoc.setup(AWS);
+//dynaClient is a new client for the TableName provided.
+var dynaClient = DynaDoc.createClient('<YourTableName>');
 ```
 
-Constructors a new DynaDoc Client object. The Client Object has a reference to the DynamoDB DocumentClient as dynamoDoc.
+Factory will create a new DynaClient for the table.
 
 ---
 
