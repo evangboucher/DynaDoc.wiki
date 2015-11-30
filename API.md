@@ -361,5 +361,14 @@ ReturnItemCollectionMetrics: 'SIZE' | 'NONE'
 //This will tell DynamoDB that you want all older return values from updates & puts.
 dynaClient.setSettings({"ReturnValues":"ALL_OLD"});
 ```
+
+
+## getTableName() ##
+
+Simply returns the table name of this DynaClient.
+
+```javascript
+var tableName = dynaClient.getTableName();
+```
 ---
 Thanks and please let me know how I can improve this tool! Open issues to request new features and bugs you have found. Please provide as much detail with reproducible test cases. Thanks in advanced!
