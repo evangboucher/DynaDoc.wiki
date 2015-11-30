@@ -86,3 +86,112 @@ module.exports = dynaTable1;
 ```
 
 Now everwhere you require the model in file dynaTable1.js you will get that object with its schema and table. You can then use the standard DynaDoc API as well as use validation methods for the schema.
+
+## Methods ##
+
+Below is a list of methods for the DyModel API.
+
+### ensurePrimaryIndex() ##
+
+Ensures that the table (DyModel) uses the given arguments as the primary index.
+
+```javascript
+/**
+Create the primary Index. You must call this and call it first!
+@param hashKey (String): The name of your hashkey in your Joi model.
+@param rangeKey (String): The name of the range key in your Joi model (optional)
+   Leave as Undefined if you do not want to specify a range Key
+**/
+dynaClient.ensurePrimaryIndex("<MyHashKeyName>", "<MyRangeKeyName>");
+```
+---
+
+## ensureGlobalIndex() ##
+
+Ensures that a global index for the given arguments will exist in the given table. Currently this only works with createTable(). UpdateTable is a future feature which is not yet implemented.
+
+```javascript
+/**
+Ensures that a global index or the indexobject passed in will be created.
+@param hashKey (String): The name of your hashkey in your Joi model.
+@param rangeKey (String): The name of the range key in your Joi model (optional)
+   Leave as Undefined if you do not want to specify a range Key
+@param readCapacity (Integer): Read throughput for DynamoDB index.
+@param writeCapacity (Integer): The write throughput for DynamoDB index.
+@param indexName (String): The name that you want to refer to this index as.
+**/
+dynaClient.ensureGlobalIndex("<MyGlobalHashKeyName>", "<MyGlobalRangeKeyName>", 10, 11, "<MyIndexName>");
+```
+---
+
+
+## ensureLocalIndex() ##
+
+Ensures that a local index with the given name and range key exists in the table. Only works with create table. update table does not work yet.
+
+```javascript
+/**
+Ensures that a secondary local index or the indexobject passed in will be
+created. The hashKey is always the primary hash key. THis means that the primary
+index must be ensured before any local indexes.
+
+@param rangeKey (String): The name of the range key in your Joi model (optional)
+   Leave as Undefined if you do not want to specify a range Key
+@param indexName (String): The name you want to refer to this index as.
+**/
+dynaClient.ensureLocalIndex("<MyRangeKeyName>", "<LocalIndexName>");
+```
+---
+
+## isTableActive() ##
+
+Checks if the table is in the active state.
+
+```javascript
+/**
+@returns promise: resolves to a boolean: True if the table is active, false otherwise.
+**/
+dynaClient.isTableActive().then(function(res) {
+  if (res) {
+    //The table is active...
+  }
+});
+```
+---
+
+## createTable() ##
+
+After you have called all the ensure methods that you would like (or setThroughput methods), you can call createTable to try and create the table. If the table already exists, an error is thrown and a new table is not created. If the table does not exist, the method should create your table and will return immediately. It will be up to you to ensure that you do not make any calls to the table until it is in the active state. The amount of time it will take is dependent upon the size of table throughput you are requesting. You can use isTableActive() to figure out if a table is active.
+
+```javascript
+/**
+REQUIRED
+Given this model, create the table. This function will create the DynamoDB table that
+this model represents.
+
+DynamoDB will create the table Asynchronously. You must wait for the table
+to go from inactive states to active states (IE. from Creating, to Active).
+DynaDoc does not currently do this. We give you a function to check if the
+table is ready. dynaClient.isTableActive();
+
+If the table already exists a "ResourceInUseException" will be thrown.
+You can check this by catching the error and looking at the "code" property.
+
+@param ignoreAlreadyExist (Boolean): True if you want to ignore already exist errors, false otherwise.
+**/
+//Ignores already created errors.
+dynaClient.createTable(true);
+```
+---
+
+## updateTable() ##
+
+Given the previous ensure methods and set throughput methods, this function will push the new updates to the table. If the table is already not in an active state then this method will throw the error. This method will return immediately. It is your responsibility to ensure that the table is in an active state before making any calls to it (otherwise you will get errors).
+
+```javascript
+/**
+Given the current PayloadObject, update the table.
+**/
+dynaClient.updateTable();
+```
+---
