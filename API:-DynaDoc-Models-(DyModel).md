@@ -87,6 +87,8 @@ module.exports = dynaTable1;
 
 Now everwhere you require the model in file dynaTable1.js you will get that object with its schema and table. You can then use the standard DynaDoc API as well as use validation methods for the schema.
 
+---
+
 ## Methods ##
 
 Below is a list of methods for the DyModel API.
@@ -106,7 +108,7 @@ dynaClient.ensurePrimaryIndex("<MyHashKeyName>", "<MyRangeKeyName>");
 ```
 ---
 
-## ensureGlobalIndex() ##
+### ensureGlobalIndex() ###
 
 Ensures that a global index for the given arguments will exist in the given table. Currently this only works with createTable(). UpdateTable is a future feature which is not yet implemented.
 
@@ -125,7 +127,7 @@ dynaClient.ensureGlobalIndex("<MyGlobalHashKeyName>", "<MyGlobalRangeKeyName>", 
 ---
 
 
-## ensureLocalIndex() ##
+### ensureLocalIndex() ###
 
 Ensures that a local index with the given name and range key exists in the table. Only works with create table. update table does not work yet.
 
@@ -143,7 +145,32 @@ dynaClient.ensureLocalIndex("<MyRangeKeyName>", "<LocalIndexName>");
 ```
 ---
 
-## isTableActive() ##
+### setTableThroughput() ###
+
+Adds the new table throughput to the tablePayload object. You must call updateTable() to make changes to the DynamoDB table (See updateTable() for details). 
+
+```javascript
+/**
+@param readThroughput (integer): Sets the read throughput for the table payload.
+@param writeThroughput (integer): Sets the write throughput for the table payload.
+**/
+//Creates the throughput object as 10 and 15 for read and write capacity.
+dynaClient.setTableThroughput(10, 15);
+```
+---
+
+### getThroughput() ###
+
+Returns the current tableThroughput for the DynaDoc client object. This does not query the table, but uses what is stored locally.
+
+```javascript
+var throughputObject = dynaClient.getThroughput();
+//Prints out the read and write throughput.
+console.log('The Read throughput is: ' + throughputObject.ReadCapacityUnits);
+console.log('The Write throughput is: ' + throughputObject.WriteCapacityUnits
+```
+---
+### isTableActive() ###
 
 Checks if the table is in the active state.
 
@@ -159,7 +186,7 @@ dynaClient.isTableActive().then(function(res) {
 ```
 ---
 
-## createTable() ##
+### createTable() ###
 
 After you have called all the ensure methods that you would like (or setThroughput methods), you can call createTable to try and create the table. If the table already exists, an error is thrown and a new table is not created. If the table does not exist, the method should create your table and will return immediately. It will be up to you to ensure that you do not make any calls to the table until it is in the active state. The amount of time it will take is dependent upon the size of table throughput you are requesting. You can use isTableActive() to figure out if a table is active.
 
@@ -184,7 +211,7 @@ dynaClient.createTable(true);
 ```
 ---
 
-## updateTable() ##
+### updateTable() ###
 
 Given the previous ensure methods and set throughput methods, this function will push the new updates to the table. If the table is already not in an active state then this method will throw the error. This method will return immediately. It is your responsibility to ensure that the table is in an active state before making any calls to it (otherwise you will get errors).
 
@@ -194,4 +221,27 @@ Given the current PayloadObject, update the table.
 **/
 dynaClient.updateTable();
 ```
+---
+
+
+### getTablePayload() ###
+
+Returns the current tablePayload. This is the object that will be sent to DynamoDB after either the createTable() or updateTable() methods are called. 
+
+```javascript
+var tablePayload = dynaClient.getTablePayload();
+//This will print the table payload to the console.
+console.log(JSON.stringify(tablePayload, null, 4));
+```
+
+---
+###toSimpleObject()###
+
+Returns the DynaClient object as a smaller human friendly object. Good for simple debugging or sanity checks.
+
+```javascript
+//Prints the DynaClient object to the console.
+console.log( JSON.stringify( dynaClient.toSimpleObject(), null, 4));
+```
+
 ---
