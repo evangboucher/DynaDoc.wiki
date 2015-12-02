@@ -110,11 +110,11 @@ dynaClient.ensurePrimaryIndex("<MyHashKeyName>", "<MyRangeKeyName>");
 
 ### ensureGlobalIndex() ###
 
-Ensures that a global index for the given arguments will exist in the given table. Currently this only works with createTable(). UpdateTable is a future feature which is not yet implemented.
+Ensures that a global index for the given arguments will exist in the given table. This will add a global index to the tablePayload. If createTable() has not yet been called on this table, then this method will prepare the index for the createTable() method. If createTable() method was already called, then this will prepare the index to be added after the table creation. IE. You can then use updateTable() to create the index (note that this may take additional time, even several minutes).
 
 ```javascript
 /**
-Ensures that a global index or the indexobject passed in will be created.
+Ensures that a global index or the indexObject passed in will be created.
 @param hashKey (String): The name of your hashkey in your Joi model.
 @param rangeKey (String): The name of the range key in your Joi model (optional)
    Leave as Undefined if you do not want to specify a range Key
@@ -126,6 +126,39 @@ dynaClient.ensureGlobalIndex("<MyGlobalHashKeyName>", "<MyGlobalRangeKeyName>", 
 ```
 ---
 
+### updateGlobalIndex() ###
+
+Function to update the throughput of a global index. This adds the necessary details to the tablePayload, but you must still call updateTable() to push the changes to the table. 
+
+```javascript
+/**
+Update the read and write capacity of an index.
+Adds the update object to the GlobalIndex TablePayload for the update call.
+You will still need to call updateTable() and wait for the table to be
+active.
+@param indexName (String): The name of the index in DynamoDB.
+@param readCapacity (integer): The new set provisioned read throughput for this index.
+@param writeCapacity (integer): The new set provisioned write throughput for this index.
+**/
+
+//Update the global index read and write capacity.
+dynaClient.updateGlobalIndex("<MyGlobalIndexName>", 5, 4);
+```
+---
+
+### deleteIndex() ###
+
+This function will delete the given global index name from the DynamoDB table. This function will create the necessary information for the deletion and add it to the tablePayload object. You will need to call updateTable() in order to push the table changes.
+
+```javascript
+/**
+Delete a global index.
+This modifies the table Payload. updateTable will need to be called
+before changes can take affect.
+@param indexName (String): Name of the index to delete.
+**/
+dynaClient.deleteIndex("<MyGlobalIndexName>");
+```
 
 ### ensureLocalIndex() ###
 
@@ -213,11 +246,17 @@ dynaClient.createTable(true);
 
 ### updateTable() ###
 
-Given the previous ensure methods and set throughput methods, this function will push the new updates to the table. If the table is already not in an active state then this method will throw the error. This method will return immediately. It is your responsibility to ensure that the table is in an active state before making any calls to it (otherwise you will get errors).
+Given the previous ensure methods and set throughput methods, this function will push all the new updates to the table. If the table is already not in an active state then this method will throw the error. This method will return immediately upon a successful call. Once updateTable() is called, then the pending changes from other DynaDoc methods will be pushed to the table. The table will enter the Updating state. No further changes can be made until the table returns to the active state (typically anything not using the indexes being updated will still be functional).  It is your responsibility to ensure that the table is in an active state before making any calls to it (otherwise you will get errors).
+
+You must call describeTable() once the table returns to the active state in order to use the index or to know if it was deleted.
 
 ```javascript
 /**
 Given the current PayloadObject, update the table.
+
+After a table update (once the table is updated and has entered the Active state), you must call describeTable() again.
+If you do not call describe table, DynaDoc may not know about the new index you have added or deleted and
+will not be able to use it.
 **/
 dynaClient.updateTable();
 ```
