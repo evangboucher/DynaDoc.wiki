@@ -58,12 +58,16 @@ dynaClient.describeTable('TableName');
 #smartQuery()#
 
 Smart Query is the first smart function of DynaDoc. smartQuery is fairly versitile and capable of handling a lot of different situations. SmartQuery returns a raw DynamoDB response. The items you have found would be under 'Items' key and the total number found is under the key of 'Count'. 
+
+
 Example Response:
+```
 {
    "Items": [{"ItemValue": 0}],
    "Count": 1,
    "ScannedCount": 1
 }
+```
 
 Example Code:
 
@@ -118,12 +122,15 @@ smartQueryResult = yield dynaClient.smartQuery(dynaClient.PrimaryIndexName,"Prim
 Smart Between is an extension of smartQuery that allows indexes that support numeric Range values to use the BETWEEN
 option. The BETWEEN option will query a range of two values. It is always inclusive (required from AWS-SDK).
 
+
 Example Response:
+```
 {
    "Items": [{"ItemValue": 0}],
    "Count": 1,
    "ScannedCount": 1
 }
+```
 
 Example Code:
 ```javascript
@@ -150,7 +157,9 @@ smartBetweenResult = yield dynaClient.smartBetween(dynaClient.PrimaryIndexName,"
 
 SmartBatchGet allows for multiple documents to be returned form an array of objects containing hash and range values. This call does not require Describe Table, but instead relies on you to pass an array of TableNames that are used to map each additional arrays of hash and range value objects to get. 
 
+
 Example Response:
+```
 {
    "Responses": {
        "TableName1": [{
@@ -162,6 +171,7 @@ Example Response:
     },
    "UnprocessedKeys":[<Contains Objects that were requested, but were not retrieved for some reason known to DynamoDB>]
 }
+```
 
 Example Code:
 ```javascript
@@ -199,9 +209,11 @@ SmartBatchWrite allows you to put and/or delete items from a table in batches. T
 
 BatchWrite will not return more unless DynaDoc settings for ReturnValues is set.
 Example Response:
+```
 {
    "UnprocessedItems": [<Contains Objects that were requested, but were not retrieved for some reason known to DynamoDB>]
 }
+```
 
 Example Code:
 ```javascript
