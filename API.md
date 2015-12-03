@@ -44,7 +44,7 @@ Factory will create a new DynaClient for the table.
 
 Smart functions are the heart of DynaDoc. They generate the payload and everything that is necessary to make a query to DynamoDB. In order to use smart functions the describeTable() method must be finished first.
 
-Before using smart functions please make the following call as soon as you create a dynaClient
+Before using smart functions please make the following call as soon as you create a dynaClient or table. If you use DyModel's createTable() from a Joi schema then you will not need to call describeTable.
 ```javascript
 /**
  Describe a table to use smart Functions.
@@ -57,7 +57,15 @@ dynaClient.describeTable('TableName');
 
 #smartQuery()#
 
-Smart Query is the first smart function of DynaDoc. smartQuery is fairly versitile and capable of handling a lot of different situations.
+Smart Query is the first smart function of DynaDoc. smartQuery is fairly versitile and capable of handling a lot of different situations. SmartQuery returns a raw DynamoDB response. The items you have found would be under 'Items' key and the total number found is under the key of 'Count'. 
+Example Response:
+{
+   "Items": [{"ItemValue": 0}],
+   "Count": 1,
+   "ScannedCount": 1
+}
+
+Example Code:
 
 ```javascript
 /**
@@ -110,6 +118,14 @@ smartQueryResult = yield dynaClient.smartQuery(dynaClient.PrimaryIndexName,"Prim
 Smart Between is an extension of smartQuery that allows indexes that support numeric Range values to use the BETWEEN
 option. The BETWEEN option will query a range of two values. It is always inclusive (required from AWS-SDK).
 
+Example Response:
+{
+   "Items": [{"ItemValue": 0}],
+   "Count": 1,
+   "ScannedCount": 1
+}
+
+Example Code:
 ```javascript
 /**
  The smart query Between call. Will return items from the indexName that are
@@ -133,6 +149,21 @@ smartBetweenResult = yield dynaClient.smartBetween(dynaClient.PrimaryIndexName,"
 ##smartBatchGet()##
 
 SmartBatchGet allows for multiple documents to be returned form an array of objects containing hash and range values. This call does not require Describe Table, but instead relies on you to pass an array of TableNames that are used to map each additional arrays of hash and range value objects to get. 
+
+Example Response:
+{
+   "Responses": {
+       "TableName1": [{
+           "ItemValue": 0
+        }],
+        "TableName2":[{
+            "ItemValue": 32
+        }]
+    },
+   "UnprocessedKeys":[<Contains Objects that were requested, but were not retrieved for some reason known to DynamoDB>]
+}
+
+Example Code:
 ```javascript
 /**
 Makes a request to DynamoDB to batchGet several items at one time. Takes an
@@ -156,7 +187,7 @@ var smartBatchGetResult = yield dynaClient.smartBatchGet(['<TableName>'],
 {
  '<TableName>': [{
     '<PrimaryHash>':'<PrimaryHashValue>',
-     '<PrimaryRange>':'<PrimaryRangeValue>'
+    '<PrimaryRange>':'<PrimaryRangeValue>'
   }]
 });
 
@@ -165,6 +196,14 @@ var smartBatchGetResult = yield dynaClient.smartBatchGet(['<TableName>'],
 ##smartBatchWrite()##
 
 SmartBatchWrite allows you to put and/or delete items from a table in batches. The function takes an array of Table names that are used to map arrays within the two other params to the tables. The 2nd parameter is an Object with keys of TableNames and values of arrays of objects containing the items you want to put into the table. The 3rd parameter is an object with keys of TableNames and values of an array of objects that contain the hash and range keys-value pairs to delete from the table. Both the 2nd and 3rd (Put and Delete Objects) are optional, but one must be provided or DynamoDB will throw a validation error.
+
+BatchWrite will not return more unless DynaDoc settings for ReturnValues is set.
+Example Response:
+{
+   "UnprocessedItems": [<Contains Objects that were requested, but were not retrieved for some reason known to DynamoDB>]
+}
+
+Example Code:
 ```javascript
 /**
 This function will create the smart payload given the following
