@@ -288,7 +288,7 @@ MyHashKey is the actual key to search the table for.
 **/
 
 //Put an item into the DynamoDB table. The result of the query is put into the putResult object.
-var putResult = yield dynaClient.putItem({"PrimaryID":5423,"RangeID":23,"data":"MyData"});
+var putResult = yield dynaClient.getItem({"PrimaryID":5423,"RangeID":23});
 ```
 
 
