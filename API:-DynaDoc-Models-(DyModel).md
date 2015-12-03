@@ -47,7 +47,7 @@ var Joi = DynaDoc.getJoi();
 var tableName = "MyNewTable";
 
 //Using Joi you can create a schema
-testData.t1Schema = Joi.object().keys({
+var testSchema = Joi.object().keys({
     "PrimaryHashKey": Joi.string(),
     "PrimaryRangeKey": Joi.number().integer(),
     "GlobalSecondaryRange": Joi.string(),
@@ -60,7 +60,7 @@ testData.t1Schema = Joi.object().keys({
 });
 
 //This creates a new DynaDoc Client that contains a model (15 and 13 are default table read and write throughput)
-var dynaTable1 = DynaDoc.createClient(tableName, testData.t1Schema, 15, 13);
+var dynaTable1 = DynaDoc.createClient(tableName, testSchema, 15, 13);
 
 //For any schema, you must specify which key is the primary key and if there is a range key (leave out if no rang key).
 dynaTable1.ensurePrimaryIndex("PrimaryHashKey", "PrimaryRangeKey");
