@@ -120,9 +120,13 @@ Ensures that a global index or the indexObject passed in will be created.
    Leave as Undefined if you do not want to specify a range Key
 @param readCapacity (Integer): Read throughput for DynamoDB index.
 @param writeCapacity (Integer): The write throughput for DynamoDB index.
-@param indexName (String): The name that you want to refer to this index as.
+@param indexName (String; Optional): The name that you want to refer to this index as.
+@param options (Object; Optional): Additional options for this specific index. Options Include:
+   - ProjectionType: KEYS_ONLY | INCLUDE | ALL
+   - NonKeyAttributes: Array of Strings when Project is INCLUDE.
+       Strings are the attribute names to project into the index.
 **/
-dynaClient.ensureGlobalIndex("<MyGlobalHashKeyName>", "<MyGlobalRangeKeyName>", 10, 11, "<MyIndexName>");
+dynaClient.ensureGlobalIndex("<MyGlobalHashKeyName>", "<MyGlobalRangeKeyName>", 10, 11, "<MyIndexName>", {"ProjectionType": "ALL");
 ```
 ---
 
@@ -173,8 +177,12 @@ index must be ensured before any local indexes.
 @param rangeKey (String): The name of the range key in your Joi model (optional)
    Leave as Undefined if you do not want to specify a range Key
 @param indexName (String): The name you want to refer to this index as.
+@param options (Object; Optional): Additional options for this specific index. Options Include:
+   - ProjectionType: KEYS_ONLY | INCLUDE | ALL
+   - NonKeyAttributes: Array of Strings when Project is INCLUDE.
+       Strings are the attribute names to project into the index.
 **/
-dynaClient.ensureLocalIndex("<MyRangeKeyName>", "<LocalIndexName>");
+dynaClient.ensureLocalIndex("<MyRangeKeyName>", "<LocalIndexName>", {"ProjectType": "INCLUDE", "NonKeyAttributes":["timestamp"]);
 ```
 ---
 
