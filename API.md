@@ -237,11 +237,16 @@ and DeleteRequest. Make sure that table names match the object keys.
 are arrays of key objects of documents that should be removed from that table.
 The object structure is identical to putItemObject, but the items inside the
 array should only have the Hash and Range key-values if applicable.
+
+@param options (Object; Optional): The DynamoDB options for a batchWrite call.
+    - ReturnValues: 'NONE' | 'ALL_OLD' | 'UPDATED_OLD' | 'ALL_NEW' | 'UPDATED_NEW'
+    - ReturnConsumedCapacity: 'INDEXES | 'TOTAL' | 'NONE'
+    - ReturnItemCollectionMetrics: 'SIZE' | 'NONE'
 **/
 
-var smartBatchWriteResult = yield dynaClient.smartBatchWrite(tableArray, putItemsObject);
+var smartBatchWriteResult = yield dynaClient.smartBatchWrite(tableArray, putItemsObject, undefined, {"ReturnValues":"ALL_OLD"});
 
-smartBatchWriteResult = dynaClient.smartBatchWrite(tableArray, putItemsObject, deleteItemsObject);
+smartBatchWriteResult = dynaClient.smartBatchWrite(tableArray, putItemsObject, deleteItemsObject, {"ReturnConsumedCapacity":"TOTAL"});
 
 //Some examples for the parameters and how they can be created.
 var tableArray = [testData.TABLE_NAME1, testData.TABLE_NAME2];
@@ -269,10 +274,15 @@ The item must have the primary key (and Range key if applicable) already inside 
 otherwise DyanmoDB will throw an error.
 
 @param document (Object): The object add to the DynamoDB table (should include all necessary keys).
+
+@param options (Object; Optional): The DynamoDB options for a putItem call.
+    - ReturnValues: 'NONE' | 'ALL_OLD' | 'UPDATED_OLD' | 'ALL_NEW' | 'UPDATED_NEW'
+    - ReturnConsumedCapacity: 'INDEXES | 'TOTAL' | 'NONE'
+    - ReturnItemCollectionMetrics: 'SIZE' | 'NONE'
 **/
 
 //Put an item into the DynamoDB table. The result of the query is put into the putResult object.
-var putResult = yield dynaClient.putItem({"PrimaryID":5423,"RangeID":23,"data":"MyData"});
+var putResult = yield dynaClient.putItem({"PrimaryID":5423,"RangeID":23,"data":"MyData"}, {"ReturnValues":"ALL_OLD"});
 ```
 
 ##getItem()##
@@ -334,6 +344,11 @@ var queryOneResult = yield dynaClient.queryOne("SimpleIndex-index", "#tkey = :hk
 /**
 Delete an item from the Table.
  @param key: (Object) Keyvalue for Primary Hash and Range Hash.
+
+@param options (Object; Optional): The DynamoDB options for a deleteItem call.
+    - ReturnValues: 'NONE' | 'ALL_OLD' | 'UPDATED_OLD' | 'ALL_NEW' | 'UPDATED_NEW'
+    - ReturnConsumedCapacity: 'INDEXES | 'TOTAL' | 'NONE'
+    - ReturnItemCollectionMetrics: 'SIZE' | 'NONE'
 **/
 
 //The item with PrimaryHash 5423 and Range of 23 will be removed from the table.
@@ -365,6 +380,27 @@ var params = {
 
 //params is the update object similar to the one above.
 var result = yield dynaClient.updateItem(params);
+```
+
+##batchWrite()##
+
+```javascript
+/**
+Promise based batchWrite call.
+@param params (Object): The entire payload for batch write.
+Please see the AWS SDK reference for batchWrite:
+http://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB/DocumentClient.html#batchWrite-property
+
+@param options (Object; Optional): DynamoDB options for a batchWrite() call.
+    - ReturnValues: 'NONE' | 'ALL_OLD' | 'UPDATED_OLD' | 'ALL_NEW' | 'UPDATED_NEW'
+    - ReturnConsumedCapacity: 'INDEXES | 'TOTAL' | 'NONE'
+    - ReturnItemCollectionMetrics: 'SIZE' | 'NONE'
+
+Note: You must provide table names in the params.
+**/
+
+//params is the update object similar to the one above.
+var result = yield dynaClient.batchWrite(payload, {ReturnValues: 'ALL_NEW'});
 ```
 
 ##describeTable()##
