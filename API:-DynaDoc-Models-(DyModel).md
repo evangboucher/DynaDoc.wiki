@@ -292,3 +292,102 @@ console.log( JSON.stringify( dynaClient.toSimpleObject(), null, 4));
 ```
 
 ---
+
+##buildSmartUpdate(newObject, options)##
+
+Creates a new smartUpdate builder which can then build a DynamoDB update query. 
+
+```javascript
+/**
+Creates a new SmartUpdate object that the user can then build their smart
+payload with. Utilizes the new UpdateExpression attribute for DynamoDB.
+Every call returns the SmartUpdate object to allow for chaining.
+
+This method requires that the DyModel procedure is used.
+
+@param newObject (Object): The update object that will be used to update the item.
+    Note that not all fields in this object will be used to update the item.
+@param options (Object): Standard update options for DynamoDB.
+    - ReturnValues: 'NONE' | 'ALL_OLD' | 'UPDATED_OLD' | 'ALL_NEW' | 'UPDATED_NEW'
+    - ReturnConsumedCapacity: 'INDEXES | 'TOTAL' | 'NONE'
+    - ReturnItemCollectionMetrics: 'SIZE' | 'NONE'
+**/
+/*
+The object we will use to update DynamoDB table document.
+In this case CustomerID is the primary hash key (no range key).
+Note: That though we pass this in, only fields which we apply
+builder functions too will be used. Other fields are ignored.
+*/
+var newObject = {
+   "CustomerID": "Test5",
+   "updateValue": updateValue,
+   "timestamp": [{
+   "time": "2015-08-11T21:31:45.449Z",
+        "value": timeStampValue
+   }],
+   "updateSet": dynaTable2.createSet([4, 3, 2, 1]),
+   "newList": [1, 2, 3, 4],
+   "newValue": 22
+};
+
+
+//Create a new builder for the object.
+var builder = dynaTable2.buildSmartUpdate(newObject, {
+   "ReturnValues": "ALL_NEW"
+});
+/*
+Add updateValue to the current table 'updateValue' set a newValue to 22, 
+and append the whole timestamp array to the front of what is in the DynamoDB table.
+*/
+builder.add('updateValue').set('newValue').set('timestamp', {AppendToFront: true});
+//.send() returns a promise for the updateItem response from DynamoDB table.
+builder.send().then(function(res) { console.log("Update Success! " + res);});
+```
+
+The updateBuilder functionality is very powerful and is a future that will be continually developed. Below are the current list of features and functions available for users.
+
+###add(key, options)###
+
+The add function follows the AWS specification for ADD action in the updateExpression. This is best used with integer values and sets (not lists!). You should visit the AWS documentation for the updateExpression feature for more information: [AWS UpdateExpression Actions](http://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.Modifying.html#Expressions.Modifying.UpdateExpressions.ADD)  
+
+###set(key, options)###
+
+Set is probably the most diverse action for DynaDoc. It allows you to set an integer and/or list items as well as sets. 
+
+A simple example to push a single attribute 
+```javascript
+/*
+Sets the field integerField in the newObject passed in (IE.Prepares that 
+field to be pushed to the database). After this call the database will
+eventually (unless you have strong consistency set on the table) be 
+integerField: 22
+*/
+var builder = dynaClient.buildSmartUpdate({integerField: 22});
+var result = yield builder.set('integerField').send();
+```
+
+Set has several options to better handle list data types.
+
+```javascript
+/*
+Creates a new smart Update builder with the an object with a newList key/value. 
+Sets the new list to be created if it does not already exist. If it does already exist,
+then nothing new is done.
+*/
+yield dynaClient.buildSmartUpdate({newList: [2]}).set("newList", {IfNotExist: true}).send();
+
+
+/*
+Appends to the front the value of 4 onto the newList item previously made and 
+pushes it to the database table. If the AppendToFront option is not provided,
+then the item is always added to the end of the list.
+*/
+yield dynaClient.buildSmartUpdate({newList: [4]})
+   .set('timestamp', {
+      AppendToFront: true
+   })
+   .send();
+
+```
+
+---
