@@ -2,7 +2,9 @@
 
 Below is the list of javascript API for DynaDoc. The API will primarily use comments from the source. This will also include an example of how it can be used.
 
-NOTE: DynaDoc API is not stable. There will be many changes and additions to the API over the next several weeks. It will not be considered stable until version 1.0.0 is released.
+It is highly encouraged that you check out the DyModel API as well. DyModel is DynaDoc's partial ORM structure which allows for a lot more features and functionality (including smartUpdateBuilder(), createTable(), updateTable(), etc.).
+
+NOTE: DynaDoc API is not yet stable. There will be many changes and additions to the API over the next several weeks. It will not be considered stable until version 1.0.0 is released.
 
 ##Error Handling##
 
