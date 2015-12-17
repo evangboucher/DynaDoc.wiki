@@ -373,6 +373,15 @@ Set has several options to better handle list data types.
 Creates a new smart Update builder with the an object with a newList key/value. 
 Sets the new list to be created if it does not already exist. If it does already exist,
 then nothing new is done.
+Other options:
+    -IgnoreMissing: If true, ignores if an action is taken on a key and the
+       key is not present. Default: false
+    - AppendToFront: true | false   [Defaul: false] : Append the given values
+     to the front of a list.
+    - Index (integer): The index that the value in the array will replace.
+    - setIfNotExist (Boolean): True to use if_not_exists() method. Overrides
+       AppendToFront Option. If it already exists, no change is made to the database.
+
 */
 yield dynaClient.buildSmartUpdate({newList: [2]}).set("newList", {IfNotExist: true}).send();
 
@@ -389,5 +398,19 @@ yield dynaClient.buildSmartUpdate({newList: [4]})
    .send();
 
 ```
+
+To set Items which are not lists, you simply reference them as you would a list with options you want.
+```javascript
+//Create a new builder object with the given object.
+var builder = dynaClient.buildSmartUpdate({"myString": "hello", "otherString": "yes", "numberValue": 5});
+
+//This tells the builder to use the myString and numberValue in the update payload.
+builder.set('myString').set("numberValue");
+
+//send() returns a Q promise to the DynamoDB response.
+builder.send().then(function(res) { 
+   console.log('The dynamoDB response to the update: ' + res);
+}, function(err){console.log(err)});
+``
 
 ---
