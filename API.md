@@ -83,14 +83,13 @@ Example Code:
  DevNote: To use SmartQuery on a Primary Index you should pass in the
 PrimaryIndexName to the method. IE. dynaClient.PrimaryIndexName //Is the name of the primary index.
 
- Requires: Smart functions to be enabled after the tableDescription is filled out and called.
+ Requires: Smart functions to be enabled after the tableDescription or createTable() is filled out and called.
 
  @param indexName: (String) The index name (typically ending in '-index')
  @param hashValue: The value for the hash in whatever datatype the index hash is in.
  @param rangeValue: The range value for the index to compare or search for. (Required if Index Requires it)
  @param action: An action to take on the Range value. Examples: "<", "=", ">=", etc. (Optional, Default: '=')
- @param limit: An integer limit to the number of objects to return. (Optional, Default = 10)
- @param additionalOptions (Object): Additional Options for query found in the AWS SDK. (Optional, Default: null)
+ @param options (Object): Additional Options for query found in the AWS SDK. (Optional, Default: null)
 
  @returns promise: Result of the query to DynamoDB.
 **/
@@ -145,14 +144,16 @@ Example Code:
  @param hashValue: The value for the hash in whatever datatype the index hash is in.
  @param lowerRangeValue: The lower range value for the index to compare or search for. 
  @param upperRangeValue: The upper range value for the BETWEEN query.
- @param limit (Integer): Limit the number of documents to return (optional, Default = 10);
+ @param options (Object): Additional options for smartBetween.
+        - Limit (Integer): Limit the number of documents to return (optional, Default = 10);
+        - Other AWS Options like ScanIndexForward and ReturnConsumedCapacity, etc.
 **/
 
 //A BETWEEN call to pull Range values between 0 and 10 inclusively and limit results to 5 documents.
-var smartBetweenResult = yield dynaClient.smartBetween("CustomerID-Date-index","Test1", 0, 10, 5);
+var smartBetweenResult = yield dynaClient.smartBetween("CustomerID-Date-index","Test1", 0, 10);
 
 //The same call as above, but using the Primary Index for the current table.
-smartBetweenResult = yield dynaClient.smartBetween(dynaClient.PrimaryIndexName,"Test1", 0, 10, 5);
+smartBetweenResult = yield dynaClient.smartBetween(dynaClient.PrimaryIndexName,"Test1", 0, 10,{Limit: 5});
 ```
 
 ##smartBatchGet()##
