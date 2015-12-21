@@ -99,14 +99,14 @@ var smartQueryResult = yield dynaClient.smartQuery(
     "GlobalHash",            //PrimaryHash Value
     "GlobalRange",           //PrimaryRange Value
     "=",                     //Comparative action for the range value.
-    12,                      //The max number of items to return.
     {                        //Additional options as defined by the AWS-SDK
        "ReturnConsumedCapacity": "TOTAL",
-       "ScanIndexForward": false
+       "ScanIndexForward": false,
+       "Limit": 10
     });
 
 //Same query as above but without the additional params option.
-smartQueryResult = yield dynaClient.smartQuery("GlobalSecondary-index","GlobalHash", "GlobalRange", "=", 12);
+smartQueryResult = yield dynaClient.smartQuery("GlobalSecondary-index","GlobalHash", "GlobalRange", "=");
 
 //A request that does not use a limit or define an action (limit is 10 by default, action is '=')
 smartQueryResult = yield dynaClient.smartQuery("LocalSecondaryIndex-index","PrimaryHashTest", "SecondaryIndex");
