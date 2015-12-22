@@ -411,6 +411,68 @@ builder.set('myString').set("numberValue");
 builder.send().then(function(res) { 
    console.log('The dynamoDB response to the update: ' + res);
 }, function(err){console.log(err)});
-``
+```
 
+###remove(key, options)###
+
+Remove is used to remove a key or element from a list. If you are utilizing DynamoDB sets then you will need to use deleteKey() instead of remove. 
+
+Basic Examples:
+
+```javascript
+/**
+Remove items from a root Array/List.
+If you are using a DynamoDB set object, you must use Delete to remove Items
+from the set.
+
+@param options (Object): Options to be used for the remove call.
+   - LowerBounds (Integer): If the key is an array, you can specify what element to remove.
+       This is the lower bounds (inclusive). Specify only this to delete one item.
+   - UpperBounds (Integer): If the item is an array, you can speficy the upper bounds. All
+       elements within the lower and upper bounds will be removed.
+   -IgnoreMissing: If true, ignores if an action is taken on a key and the
+              key is not present. Default: false
+**/
+
+var myItem = {
+  test: "string",
+  it: 23,  //Primary Hash Key
+  NumberVal: 110 //Primary Range Key
+};
+//Build a new smart Update builder with myItem as the object to build from.
+var builder = dynaClient.buildSmartUpdate(myItem);
+//Call remove to remove the test field from the object, and send() to commit it to the database.
+builder.remove("test").send();
+
+```
+
+Remove has a few options to better support array types (lists).
+
+```javascript
+/**
+Assume that DynamoDB is storing this "myItem" object in the database with 
+OldArray = [0, 1, 2, 3, 4, 5, 6];
+it:  //Primary Hash Key
+NumberVal: //Primary Range Key
+**/
+var myItem = {
+  test: "string",
+  it: 23,  
+  NumberVal: 110, 
+  OldArray: []
+};
+
+//Build a new smart Update builder with myItem as the object to build from.
+var builder1 = dynaClient.buildSmartUpdate(myItem);
+
+//Remove whatever item is in position 0 in the database OldArray attribute.
+builder1.remove("OldArray", {LowerBounds: 0}).send();
+
+var builder2 = dynaClient.buildSmartUpdate(myItem);
+
+//Remove every item in the OldArray attribute list between index 2(inclusive) and 4 (inclusive)
+builder2.remove("OldArray", {LowerBounds: 2, UpperBounds: 4}).send();
+
+//After the async call is successfully completed, OldArray should contain [1,5,6]
+```
 ---
