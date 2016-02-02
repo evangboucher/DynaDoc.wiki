@@ -1,5 +1,7 @@
 Welcome to the DynaDoc wiki!
 
+DynaDoc's API will be moved to a readme file soon...This wiki will be removed.
+
 Here we will post important information about the DynaDoc and its APIs. 
 
 **NOTICE:** DynaDoc is not yet ready for production. Every piece of this project is under heavy development. You should not use this library for production purposes until version 1.0.0 is released. Planned release date is:  12/18/2015 
